@@ -40,7 +40,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 .logoutSuccessUrl("/login?logout")
                 .permitAll()
                 .and()
-                .csrf();
+                .csrf().disable(); // Отключаем CSRF для упрощения (в продакшене лучше включить)
     }
 
     @Bean
@@ -49,12 +49,6 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         authenticationProvider.setPasswordEncoder(passwordEncoder());
         authenticationProvider.setUserDetailsService(userDetailsService);
         return authenticationProvider;
-    }
-
-    @Bean
-    @Override
-    public UserDetailsService userDetailsService() {
-        return userDetailsService;
     }
 
     @Bean

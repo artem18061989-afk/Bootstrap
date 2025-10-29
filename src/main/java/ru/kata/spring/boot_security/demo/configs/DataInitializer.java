@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
 import ru.kata.spring.boot_security.demo.service.RoleService;
+import ru.kata.spring.boot_security.demo.impl.UserServiceImpl;
 import ru.kata.spring.boot_security.demo.service.UserService;
 
 import java.util.HashSet;
@@ -15,46 +16,54 @@ import java.util.Set;
 public class DataInitializer implements CommandLineRunner {
     private final UserService userService;
     private final RoleService roleService;
-    private final PasswordEncoder passwordEncoder;
 
-    public DataInitializer(UserService userService, RoleService roleService, PasswordEncoder passwordEncoder) {
+
+    public DataInitializer(UserService userService, RoleService roleService) {
         this.userService = userService;
         this.roleService = roleService;
-        this.passwordEncoder = passwordEncoder;
+
     }
 
     @Override
     public void run(String... args) throws Exception {
-        // Создаем роли
-        Role adminRole = new Role("ROLE_ADMIN");
-        Role userRole = new Role("ROLE_USER");
 
-        roleService.saveRole(adminRole);
-        roleService.saveRole(userRole);
+        if (roleService.getRoleByName("ROLE_ADMIN") == null) {
+            Role adminRole = new Role("ROLE_ADMIN");
+            roleService.saveRole(adminRole);
+        }
 
-        // Создаем админа
-        Set<Role> adminRoles = new HashSet<>();
-        adminRoles.add(adminRole);
-        adminRoles.add(userRole);
+        if (roleService.getRoleByName("ROLE_USER") == null) {
+            Role userRole = new Role("ROLE_USER");
+            roleService.saveRole(userRole);
+        }
 
-        User admin = new User();
-        admin.setUsername("admin");
-        admin.setPassword(passwordEncoder.encode("admin"));
-        admin.setEmail("admin@mail.ru");
-        admin.setRoles(adminRoles);
+        // Создаем админа, если его нет
+        if (userService.getUserByUsername("admin") == null) {
+            Set<Role> adminRoles = new HashSet<>();
+            adminRoles.add(roleService.getRoleByName("ROLE_ADMIN"));
+            adminRoles.add(roleService.getRoleByName("ROLE_USER"));
 
-        userService.saveUser(admin);
+            User admin = new User();
+            admin.setUsername("admin");
+            admin.setPassword("admin"); // Пароль зашифруется в сервисе
+            admin.setEmail("admin@mail.ru");
+            admin.setRoles(adminRoles);
 
-        // Создаем пользователя
-        Set<Role> userRoles = new HashSet<>();
-        userRoles.add(userRole);
+            userService.saveUser(admin);
+        }
 
-        User user = new User();
-        user.setUsername("user");
-        user.setPassword(passwordEncoder.encode("user"));
-        user.setEmail("user@mail.ru");
-        user.setRoles(userRoles);
+        // Создаем пользователя, если его нет
+        if (userService.getUserByUsername("user") == null) {
+            Set<Role> userRoles = new HashSet<>();
+            userRoles.add(roleService.getRoleByName("ROLE_USER"));
 
-        userService.saveUser(user);
+            User user = new User();
+            user.setUsername("user");
+            user.setPassword("user"); // Пароль зашифруется в сервисе
+            user.setEmail("user@mail.ru");
+            user.setRoles(userRoles);
+
+            userService.saveUser(user);
+        }
     }
 }
