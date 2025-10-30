@@ -16,54 +16,50 @@ import java.util.Set;
 public class DataInitializer implements CommandLineRunner {
     private final UserService userService;
     private final RoleService roleService;
+    private final PasswordEncoder passwordEncoder;
 
-
-    public DataInitializer(UserService userService, RoleService roleService) {
+    public DataInitializer(UserService userService, RoleService roleService, PasswordEncoder passwordEncoder) {
         this.userService = userService;
         this.roleService = roleService;
-
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public void run(String... args) throws Exception {
+        // Создаем роли
+        Role adminRole = new Role("ROLE_ADMIN");
+        Role userRole = new Role("ROLE_USER");
 
-        if (roleService.getRoleByName("ROLE_ADMIN") == null) {
-            Role adminRole = new Role("ROLE_ADMIN");
-            roleService.saveRole(adminRole);
-        }
+        roleService.saveRole(adminRole);
+        roleService.saveRole(userRole);
 
-        if (roleService.getRoleByName("ROLE_USER") == null) {
-            Role userRole = new Role("ROLE_USER");
-            roleService.saveRole(userRole);
-        }
+        // Создаем админа
+        Set<Role> adminRoles = new HashSet<>();
+        adminRoles.add(adminRole);
+        adminRoles.add(userRole);
 
-        // Создаем админа, если его нет
-        if (userService.getUserByUsername("admin") == null) {
-            Set<Role> adminRoles = new HashSet<>();
-            adminRoles.add(roleService.getRoleByName("ROLE_ADMIN"));
-            adminRoles.add(roleService.getRoleByName("ROLE_USER"));
+        User admin = new User();
+        admin.setFirstName("admin");
+        admin.setLastName("admin");
+        admin.setAge(35);
+        admin.setEmail("admin@mail.ru");
+        admin.setPassword("admin");
+        admin.setRoles(adminRoles);
 
-            User admin = new User();
-            admin.setUsername("admin");
-            admin.setPassword("admin"); // Пароль зашифруется в сервисе
-            admin.setEmail("admin@mail.ru");
-            admin.setRoles(adminRoles);
+        userService.saveUser(admin);
 
-            userService.saveUser(admin);
-        }
+        // Создаем пользователя
+        Set<Role> userRoles = new HashSet<>();
+        userRoles.add(userRole);
 
-        // Создаем пользователя, если его нет
-        if (userService.getUserByUsername("user") == null) {
-            Set<Role> userRoles = new HashSet<>();
-            userRoles.add(roleService.getRoleByName("ROLE_USER"));
+        User user = new User();
+        user.setFirstName("user");
+        user.setLastName("user");
+        user.setAge(30);
+        user.setEmail("user@mail.ru");
+        user.setPassword("user");
+        user.setRoles(userRoles);
 
-            User user = new User();
-            user.setUsername("user");
-            user.setPassword("user"); // Пароль зашифруется в сервисе
-            user.setEmail("user@mail.ru");
-            user.setRoles(userRoles);
-
-            userService.saveUser(user);
-        }
+        userService.saveUser(user);
     }
 }

@@ -11,7 +11,6 @@ import ru.kata.spring.boot_security.demo.service.UserService;
 @Controller
 @RequestMapping("/user")
 public class UserController {
-
     private final UserService userService;
 
     public UserController(UserService userService) {
@@ -20,28 +19,8 @@ public class UserController {
 
     @GetMapping
     public String userPage(Model model, @AuthenticationPrincipal User user) {
-        model.addAttribute("user", user);
+        User currentUser = userService.getUserById(user.getId());
+        model.addAttribute("user", currentUser);
         return "user";
-    }
-
-    @GetMapping("/profile")
-    public String userProfile(Model model, @AuthenticationPrincipal User user) {
-        User currentUser = userService.getUserById(user.getId());
-        model.addAttribute("user", currentUser);
-        return "user-profile";
-    }
-
-    @GetMapping("/info")
-    public String userInfo(Model model, @AuthenticationPrincipal User user) {
-        User currentUser = userService.getUserById(user.getId());
-        model.addAttribute("user", currentUser);
-        return "user-info";
-    }
-
-    @GetMapping("/settings")
-    public String userSettings(Model model, @AuthenticationPrincipal User user) {
-        User currentUser = userService.getUserById(user.getId());
-        model.addAttribute("user", currentUser);
-        return "user-settings";
     }
 }
